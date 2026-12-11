@@ -17,7 +17,9 @@ import (
 )
 
 const (
-	maxLogSize = 1 * 1024 * 1024
+	maxLogSize         = 1 * 1024 * 1024
+	containerNameLabel = "container_name"
+	successLabel       = "success"
 )
 
 //nolint:gochecknoglobals // prometheus metrics are conventionally package-level
@@ -25,17 +27,17 @@ var (
 	executed = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "crony_executed_count",
 		Help: "Number of job executions",
-	}, []string{"container_name", "success"})
+	}, []string{containerNameLabel, successLabel})
 
 	durationGauge = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "crony_last_duration_sec",
 		Help: "last job duration in sec",
-	}, []string{"container_name", "success"})
+	}, []string{containerNameLabel, successLabel})
 
 	lastExecutionGauge = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "crony_last_execution_ts",
 		Help: "last job execution timestamp",
-	}, []string{"container_name", "success"})
+	}, []string{containerNameLabel, successLabel})
 )
 
 type ContainerJob struct {
@@ -74,8 +76,8 @@ func (cj *ContainerJob) Run() {
 	}
 
 	labels := prometheus.Labels{
-		"container_name": cj.containerName,
-		"success":        strconv.FormatBool(returnCode == 0),
+		containerNameLabel: cj.containerName,
+		successLabel:       strconv.FormatBool(returnCode == 0),
 	}
 	defer executed.With(labels).Inc()
 
